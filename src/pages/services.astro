@@ -150,6 +150,17 @@ import banner from '../assets/services-banner.webp';
         <b>*</b>
         {' '}{servicesNote}
       </p>
+
+      <!-- Отдельное направление — своя страница (материалы Ольги от 27.11.2026) -->
+      <a href={link('/rekonstrukciya')} class="sv-rk reveal" data-cursor="view">
+        <span class="eyebrow">Отдельное направление</span>
+        <span class="sv-rk-title">Реконструкция недостроенных домов в&nbsp;Московской области</span>
+        <span class="sv-rk-text">
+          Покупка недостроенного частного дома — это не рискованная авантюра, а разумный способ
+          сэкономить время и деньги.
+        </span>
+        <span class="sv-rk-more">Шесть вариантов фасада одного дома <span>→</span></span>
+      </a>
     </div>
   </section>
 </Base>
@@ -476,6 +487,43 @@ import banner from '../assets/services-banner.webp';
   }
   .sv-note b {
     color: var(--c-accent);
+  }
+
+  .sv-rk {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding: clamp(1.8rem, 4vw, 3rem);
+    background: var(--c-bg-warm);
+    border-radius: var(--radius-lg);
+    transition: background 0.35s var(--ease);
+  }
+  .sv-rk:hover {
+    background: var(--c-paper);
+  }
+  .sv-rk-title {
+    max-width: 24ch;
+    font-family: var(--f-display);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    line-height: 1.18;
+    color: var(--c-ink);
+  }
+  .sv-rk-text {
+    max-width: 60ch;
+    line-height: 1.65;
+    color: var(--c-ink-soft);
+  }
+  .sv-rk-more {
+    margin-top: 0.4rem;
+    font-weight: 600;
+    color: var(--c-accent);
+  }
+  .sv-rk-more span {
+    display: inline-block;
+    transition: transform 0.35s var(--ease);
+  }
+  .sv-rk:hover .sv-rk-more span {
+    transform: translateX(0.35rem);
   }
 
   @media (max-width: 760px), (pointer: coarse) {
