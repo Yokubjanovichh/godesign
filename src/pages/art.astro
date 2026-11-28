@@ -43,6 +43,16 @@ const artworks = [
     price: 'по запросу',
   },
   { slug: 'kartina-pechat', name: 'Интерьерная картина, печать', type: 'Печать', price: 'по запросу' },
+  // Прислано 30.08.2026
+  { slug: 'stul-metall', name: 'Стул из металла', type: 'Мебель', price: 'по запросу' },
+  {
+    slug: 'kreslo-tabure',
+    name: 'Кресло и табурет',
+    note: 'нержавеющая сталь',
+    type: 'Мебель',
+    price: 'по запросу',
+  },
+  { slug: 'kartina-maslo', name: 'Холст, масло', type: 'Живопись', price: 'по запросу' },
 ];
 ---
 
@@ -207,12 +217,15 @@ const artworks = [
     transform: translateX(0.4rem);
   }
 
-  @media (max-width: 1024px), (pointer: coarse) {
+  /* Только по ширине, без (pointer: coarse). На iPhone Pro Max coarse включал
+     две колонки, и карточки уезжали за правый край экрана (01.09.2026 —
+     скриншот от Ольги). Теперь число колонок зависит строго от ширины. */
+  @media (max-width: 1024px) {
     .art-grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .art-grid {
       grid-template-columns: 1fr;
     }

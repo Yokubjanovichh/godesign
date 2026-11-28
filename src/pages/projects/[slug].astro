@@ -31,7 +31,7 @@ const title = `${project.title} — ${project.category}, ${project.area} м² | 
           <h1 class="pj-title" data-hero-fade>{project.title}</h1>
           <p class="pj-tagline" data-hero-fade>{project.tagline}</p>
           <ul class="pj-facts" data-hero-fade>
-            <li><span>Площадь</span><b>{project.area} м²</b></li>
+            <li><span>Площадь</span><b>{project.area}&nbsp;м²</b></li>
             <li><span>Локация</span><b>{project.location}</b></li>
           </ul>
         </div>
@@ -93,6 +93,7 @@ const title = `${project.title} — ${project.category}, ${project.area} м² | 
               class="pj-shot reveal"
               data-delay={String((i % 3) + 1)}
               data-lb={i}
+              style={`aspect-ratio: ${img.width} / ${img.height}`}
               aria-label={`Открыть фото ${i + 1} из ${gallery.length}`}
             >
               <Image
@@ -191,7 +192,8 @@ const title = `${project.title} — ${project.category}, ${project.area} м² | 
   }
   .pj-facts {
     display: flex;
-    gap: 2.6rem;
+    flex-wrap: wrap;
+    gap: 1.4rem 2.6rem;
     list-style: none;
     margin-top: clamp(1.8rem, 4vw, 2.8rem);
     padding-top: clamp(1.4rem, 3vw, 2rem);
@@ -210,10 +212,12 @@ const title = `${project.title} — ${project.category}, ${project.area} м² | 
   }
   /* Значения — тем же шрифтом, что и весь текст: раньше здесь была третья
      гарнитура и блок выглядел разношёрстным (замечание Ольги) */
+  /* Раньше здесь стоял nowrap ради «350 м²», но в этой же строке лежит и
+     локация: у «Глиссады» она длинная, и на телефоне страница уезжала вправо.
+     Площадь держит неразрывный пробел в разметке, локация переносится. */
   .pj-facts b {
     font-size: 1.1rem;
     font-weight: 600;
-    white-space: nowrap; /* «350 м²» не должно ломаться на две строки */
   }
 
   /* Кадр в натуральных пропорциях — заглавное фото Ольги не обрезается */
@@ -285,21 +289,34 @@ const title = `${project.title} — ${project.category}, ${project.area} м² | 
     padding-block: clamp(3rem, 7vw, 6rem);
     background: var(--c-paper);
   }
+  /* Кладка «в разнобой» (masonry) через columns. Раньше была grid с
+     align-items: start, и под короткими кадрами зияли пустоты — 01.09.2026
+     Ольга прислала их и написала «может, с сетками поиграть». В колоночной
+     раскладке кадры укладываются плотно, без дыр, каждый в своей пропорции. */
   .pj-gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(0.7rem, 1.5vw, 1.2rem);
+    columns: 3;
+    column-gap: clamp(0.7rem, 1.5vw, 1.2rem);
+  }
+  @media (min-width: 1500px) {
+    .pj-gallery-grid {
+      columns: 4;
+    }
   }
   .pj-shot {
     position: relative;
     display: block;
     width: 100%;
+    margin-bottom: clamp(0.7rem, 1.5vw, 1.2rem);
+    break-inside: avoid;
     padding: 0;
     border: 0;
     overflow: hidden;
     border-radius: var(--radius);
     background: var(--c-bg-warm);
     cursor: zoom-in;
+    /* Пропорцию каждый кадр приносит свою (инлайном из размеров файла).
+       Прежние жёсткие 4/3 срезали у вертикальных снимков больше половины —
+       31.08.2026 Ольга написала про «Глиссаду»: «фотография растянутая». */
     aspect-ratio: 4 / 3;
   }
   .pj-shot::after {
@@ -477,7 +494,7 @@ const title = `${project.title} — ${project.category}, ${project.area} м² | 
       max-height: 62svh;
     }
     .pj-gallery-grid {
-      grid-template-columns: repeat(2, 1fr);
+      columns: 2;
     }
     .pj-facts {
       gap: 1.6rem;

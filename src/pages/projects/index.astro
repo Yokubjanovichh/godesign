@@ -38,7 +38,7 @@ import { link } from '../../utils/link';
                 <div class="pcard-head">
                   <h2 class="pcard-title serif">{p.title}</h2>
                   <span class="pcard-meta">
-                    {p.location} · {p.area} м²
+                    {p.location} · {p.area}&nbsp;м²
                   </span>
                 </div>
                 <p class="pcard-tagline">{p.tagline}</p>
@@ -160,11 +160,14 @@ import { link } from '../../utils/link';
   .pcard:hover .pcard-title {
     color: var(--c-accent);
   }
+  /* Без nowrap: длинная локация («Москва, Зеленоград, ЖК „Жемчужина
+     Зеленограда“») задавала колонке грида min-content в 389 px, и на телефоне
+     весь список уезжал за правый край экрана. Неразрывной оставлена только
+     площадь — «40 м²» на две строки ломаться не должно. */
   .pcard-meta {
     font-size: 0.8rem;
     color: var(--c-ink-soft);
     letter-spacing: 0.04em;
-    white-space: nowrap;
   }
 
   @media (max-width: 1024px), (pointer: coarse) {
