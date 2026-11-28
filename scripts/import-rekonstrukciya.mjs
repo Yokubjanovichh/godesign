@@ -14,9 +14,10 @@
  *  - со скриншотов убираем интерфейс: кнопки и подписи Яндекс.Карт, шапку
  *    сторис Instagram, подписи сайтов-источников по краям.
  *
- * Источники: go-design-demo/olga-nov27/pages (архив) и olga-nov27/pptx
+ * Источники: go-design-demo/olga-nov27/pages (архив), olga-nov27/pptx
  * (две картинки, которых нет в архиве: обложка и рендер 4-го слайда —
- * в презентации он 1920×1290, в папке только уменьшенный 1002×610).
+ * в презентации он 1920×1290, в папке только уменьшенный 1002×610) и
+ * olga-nov27/fal (рендер 7-го слайда, которого у Ольги не было).
  */
 import sharp from 'sharp';
 import { mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -59,6 +60,9 @@ await save(join(A, '3', 'IMG_20260913_185713.jpg'), 'before', {
 });
 await save(join(A, '5', '4.jpeg'), 'v2-after', PAIR);
 await save(join(A, '6', '5.jpeg'), 'v3-after', PAIR);
+// Слайд 7: рендера у Ольги нет — сгенерирован нами 28.11.2026 (Nano Banana Pro
+// edit, 2K, 3:4) с этого же снимка по тексту и референсам слайда.
+await save(join(SRC, 'fal', 'v4-render.png'), 'v4-after', PAIR);
 await save(join(A, '8', '2.jpeg'), 'v5-after', PAIR);
 await save(join(A, '9', '1.jpeg'), 'v6-after', PAIR);
 
