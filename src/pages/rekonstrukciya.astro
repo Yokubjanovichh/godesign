@@ -203,7 +203,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <div class="rk-v-mats reveal">
               <p class="rk-v-mats-label">Материалы и референсы</p>
               <div class="rk-row is-mats" style={`--sum: ${mats.sum}`}>
-                {mats.items.map((it, k) => (
+                {mats.items.map((it) => (
                   <button
                     type="button"
                     class="rk-shot"
@@ -212,11 +212,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
                     style={`--a: ${it.a}`}
                     aria-label="Открыть фото"
                   >
+                    {/* Рендер Ольги в ряду (вариант 1) шире остальных и
+                        открывается крупно — ему нужны размеры побольше.
+                        sizes: на десктопе высота ряда до 340px, ширина кадра — a × 340 */}
                     <Image
                       src={it.meta}
-                      alt={`Вариант ${v.n} — материалы и референсы, фото ${k + 1}`}
-                      widths={[360, 600, 900]}
-                      sizes="(max-width: 640px) 46vw, 22vw"
+                      alt={
+                        /-m\d+$/.test(it.name)
+                          ? `Вариант ${v.n} — материалы и референсы, фото ${it.name.split('-m')[1]}`
+                          : `Вариант ${v.n} — визуализация с другого ракурса`
+                      }
+                      widths={it.meta.width > 1400 ? [360, 600, 900, 1400, 1920] : [360, 600, 900]}
+                      sizes={`(max-width: 640px) 46vw, (max-width: 1024px) 30vw, ${Math.round(it.a * 340)}px`}
                       quality={78}
                       class="rk-shot-img"
                     />
