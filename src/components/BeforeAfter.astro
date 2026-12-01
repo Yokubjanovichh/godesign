@@ -22,7 +22,8 @@ interface Props {
 }
 
 const { before, after, alt, sizes = '(max-width: 1024px) 92vw, 48vw' } = Astro.props;
-const widths = [600, 900, 1200, 1600];
+// Верхняя ширина — по исходнику (кадры 1792 px), без растягивания
+const widths = [600, 900, 1200, 1600, 1792].filter((w) => w <= after.width);
 ---
 
 <div class="ba" data-ba style={`--pos: 50%; aspect-ratio: ${after.width} / ${after.height}`}>
@@ -105,11 +106,13 @@ const widths = [600, 900, 1200, 1600];
     box-shadow: 0 0 14px rgba(26, 16, 8, 0.35);
     pointer-events: none;
   }
-  /* Ручка не по центру, а внизу, на траве: дом в кадре стоит как раз на
-     середине высоты, и ручка по центру закрывала то, что сравнивают */
+  /* Ручка не по центру, а внизу: дом в кадре занимает середину высоты, и
+     ручка по центру закрывала бы то, что сравнивают. С кадром «поближе»
+     (ТЗ 01.12) дом — от 22 до 57 % высоты, отражение — ниже, трава — у
+     самого края; ручка стоит на нижней части отражения. */
   .ba-knob {
     position: absolute;
-    top: 80%;
+    top: 86%;
     left: 50%;
     width: 52px;
     height: 52px;
@@ -147,6 +150,17 @@ const widths = [600, 900, 1200, 1600];
   }
   .ba-tag.is-after {
     right: clamp(0.8rem, 2vw, 1.2rem);
+  }
+  /* На телефоне кадр невысокий (≈ 250 px) — ручка и метки поменьше */
+  @media (max-width: 640px) {
+    .ba-knob {
+      width: 42px;
+      height: 42px;
+    }
+    .ba-tag {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.6rem;
+    }
   }
   /* Видим только для клавиатуры: фокус — через кольцо на ручке */
   .ba-range {

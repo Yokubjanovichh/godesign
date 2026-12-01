@@ -1,26 +1,29 @@
 ---
 /**
- * «Реконструкция недостроенных домов в Московской области» — новое
- * направление Ольги (материалы от 27.11.2026). Тексты и состав — по её
- * презентации, слайд за слайдом:
- *   1 — обложка (временная, из презентации; Ольга пришлёт свою),
- *   2 — вступление → «Почему недострой» и этапы,
- *   3 — исходный объект: фото из объявления и карта,
- *   4…9 — шесть вариантов фасада одного и того же дома.
- * Раньше по этому адресу лежала отдельная тестовая страница (сентябрь) —
- * теперь здесь полноценная страница сайта с общим меню и подвалом.
+ * «Реконструкция загородных домов» — направление Ольги вместе с архитектором
+ * Андреем Быстровым (материалы от 27.11.2026, правки ТЗ от 01.12.2026).
+ *
+ * Порядок: обложка → идея → для кого → команда → этапы → пример (дом из
+ * объявления) → шесть вариантов «сейчас / проект» → финал с контактами.
+ * Тексты — в src/data/rekonstrukciya.ts, картинки — scripts/import-rekonstrukciya.mjs.
+ *
+ * Телефон (просьба Ольги 01.12 — «компактно, чтобы било в цель»): описания
+ * вариантов и этапов под «плюсиками», ряды фото — лентой, которую листают
+ * пальцем, а кадр слайдера горизонтальный.
  */
 import Base from '../layouts/Base.astro';
 import BeforeAfter from '../components/BeforeAfter.astro';
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { link } from '../utils/link';
+import { typo } from '../utils/typo';
 import {
-  lead,
-  intro,
-  stagesLead,
+  hero,
+  idea,
+  audience,
+  team,
   stages,
-  objectTitle,
+  example,
   closing,
   variants,
 } from '../data/rekonstrukciya';
@@ -43,28 +46,43 @@ const row = (names: string[]) => {
   return { items, sum: +items.reduce((s, i) => s + i.a, 0).toFixed(4) };
 };
 
-const housePhotos = row(['before', 'house-1', 'house-2', 'house-3']);
-const maps = row(['map-1', 'map-2']);
+/** Подписи ряда материалов: кадры самого дома — словами, референсы — по порядку. */
+const matAlts = (n: number, names: string[]) => {
+  let k = 0;
+  return names.map((name) =>
+    name.endsWith('-render')
+      ? `Вариант ${n} — визуализация с другого ракурса`
+      : name.endsWith('-frame')
+        ? `Вариант ${n} — дом крупным планом`
+        : `Вариант ${n} — материалы и референсы, фото ${++k}`
+  );
+};
 
-const og = await getImage({ src: img('v1-render'), width: 1200, format: 'jpg', quality: 80 });
+const housePhotos = row(['house-0', 'house-1', 'house-2', 'house-3', 'house-4']);
+
+const og = await getImage({ src: img('og'), width: 1200, format: 'jpg', quality: 80 });
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// Контакты — те же, что в подвале и на странице «Контакты»: заявки идут Ольге
+const TG = 'https://t.me/olgagorchackova';
+const WA = 'https://wa.me/79037168614';
 ---
 
 <Base
-  title="Реконструкция недостроенных домов в Московской области | Ольга Горчакова"
-  description="Реконструкция недостроя в Подмосковье: обследование конструкций, проектирование, фасад и благоустройство. Шесть вариантов фасада одного дома — до и после."
+  title="Реконструкция загородных домов в Московской области | Ольга Горчакова"
+  description="Новая архитектура и интерьер для существующего дома — без переезда и строительства с нуля. Обследование, концепция, проект, реализация. Пример: шесть вариантов нового облика одного дома, до и после."
   image={og.src}
   heroTransparent
 >
-  <!-- 1. Обложка -->
+  <!-- Обложка -->
   <section class="rk-hero">
     <div class="rk-hero-media">
       <Image
         src={img('cover')}
-        alt="Загородный пейзаж"
-        widths={[960, 1440, 1920]}
-        sizes="100vw"
+        alt="Загородный дом после реконструкции: вечер, свет в окнах, отражение в пруду"
+        widths={[640, 960, 1280, 1792]}
+        sizes="(max-width: 700px) 200vw, 100vw"
         loading="eager"
         fetchpriority="high"
         class="rk-hero-img"
@@ -72,32 +90,37 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="rk-hero-veil"></div>
     </div>
     <div class="container rk-hero-inner">
-      <p class="eyebrow rk-hero-eyebrow">Реконструкция недостроя</p>
-      <h1 class="rk-hero-title">Реконструкция недостроенных домов в&nbsp;Московской области</h1>
-      <p class="rk-hero-lead">{lead}</p>
+      <p class="eyebrow rk-hero-eyebrow">{hero.eyebrow}</p>
+      <h1 class="rk-hero-title">{typo(hero.title)}</h1>
+      <p class="rk-hero-lead">{typo(hero.lead)}</p>
     </div>
   </section>
 
-  <!-- 2. Вступление -->
-  <section class="rk-intro">
-    <div class="container rk-intro-grid">
-      <p class="eyebrow reveal">Почему недострой</p>
-      <div class="rk-intro-body">
-        {intro.map((p, i) => <p class="reveal" data-delay={String(i + 1)}>{p}</p>)}
+  <!-- Идея -->
+  <section class="rk-idea">
+    <div class="container rk-idea-grid">
+      <p class="eyebrow reveal">{idea.eyebrow}</p>
+      <div>
+        <h2 class="rk-h2 reveal">{typo(idea.title)}</h2>
+        <div class="rk-idea-body">
+          {idea.text.map((p, i) => <p class="reveal" data-delay={String(i + 1)}>{typo(p)}</p>)}
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="rk-stages">
+  <!-- Для кого -->
+  <section class="rk-who">
     <div class="container">
-      <h2 class="rk-h2 reveal">{stagesLead}</h2>
-      <ol class="rk-stages-list">
+      <p class="eyebrow reveal">{audience.eyebrow}</p>
+      <h2 class="rk-h2 rk-sec-title reveal">{audience.title}</h2>
+      <ol class="rk-who-list">
         {
-          stages.map((s, i) => (
-            <li class="rk-stage reveal" data-delay={String(i % 4)}>
-              <span class="rk-stage-n">{pad(i + 1)}</span>
-              <h3 class="rk-stage-t">{s.t}</h3>
-              <p class="rk-stage-d">{s.d}</p>
+          audience.items.map((a, i) => (
+            <li class="rk-who-item reveal" data-delay={String(i)}>
+              <span class="rk-num">{pad(i + 1)}</span>
+              <h3 class="rk-who-t">{typo(a.t)}</h3>
+              <p class="rk-who-d">{typo(a.d)}</p>
             </li>
           ))
         }
@@ -105,105 +128,191 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </section>
 
-  <!-- 3. Исходный объект -->
-  <section class="rk-object">
-    <div class="container">
-      <p class="eyebrow reveal">Исходный объект</p>
-      <h2 class="rk-h2 rk-object-title reveal">{objectTitle}</h2>
-
-      {
-        [housePhotos, maps].map((r, ri) => (
-          <div class:list={['rk-row', 'reveal', { 'is-maps': ri === 1 }]} style={`--sum: ${r.sum}`}>
-            {r.items.map((it) => (
-              <button
-                type="button"
-                class="rk-shot"
-                data-lb
-                data-cursor="view"
-                style={`--a: ${it.a}`}
-                aria-label="Открыть фото"
-              >
-                <Image
-                  src={it.meta}
-                  alt={
-                    ri === 0
-                      ? 'Исходный объект — фото из объявления о продаже'
-                      : 'Расположение участка — снимок со спутника'
-                  }
-                  widths={[480, 800, 1200]}
-                  sizes="(max-width: 640px) 46vw, 30vw"
-                  quality={80}
-                  class="rk-shot-img"
-                />
-              </button>
-            ))}
-          </div>
-        ))
-      }
+  <!-- Команда -->
+  <section class="rk-team">
+    <div class="container rk-team-grid">
+      <figure class="rk-team-photo reveal">
+        <Image
+          src={img('team')}
+          alt="Ольга Горчакова и архитектор Андрей Быстров"
+          widths={[480, 720, 960, 1200]}
+          sizes="(max-width: 1024px) 92vw, 36vw"
+          quality={80}
+          class="rk-team-img"
+        />
+      </figure>
+      <div class="rk-team-text">
+        <p class="eyebrow reveal">{team.eyebrow}</p>
+        <h2 class="rk-h2 rk-sec-title reveal">{typo(team.title)}</h2>
+        <p class="rk-team-p reveal">{typo(team.text)}</p>
+        <ul class="rk-team-people reveal">
+          {
+            team.people.map((p) => (
+              <li>
+                <span class="rk-team-name">{typo(p.name)}</span>
+                <span class="rk-team-role">{p.role}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </section>
 
-  <!-- 4–9. Варианты -->
+  <!-- Как мы работаем. На широком экране тексты этапов видны сразу, в одну
+       колонку (планшет, телефон) — сворачиваются под «плюс» (класс is-m). -->
+  <section class="rk-stages">
+    <div class="container">
+      <p class="eyebrow reveal">{stages.eyebrow}</p>
+      <h2 class="rk-h2 rk-sec-title reveal">{typo(stages.title)}</h2>
+      <ol class="rk-stages-list">
+        {
+          stages.items.map((s, i) => (
+            <li class="rk-stage rk-acc-item is-m reveal" data-delay={String(i % 4)}>
+              <h3 class="rk-acc-h">
+                <button
+                  type="button"
+                  class="rk-acc-btn"
+                  data-acc-btn
+                  aria-expanded="false"
+                  aria-controls={`rk-stage-${i}`}
+                >
+                  <span class="rk-stage-n">{pad(i + 1)}</span>
+                  <span class="rk-stage-t">{s.t}</span>
+                  <span class="rk-acc-sign" aria-hidden="true" />
+                </button>
+              </h3>
+              <div class="rk-acc-panel" id={`rk-stage-${i}`}>
+                <div class="rk-acc-inner">
+                  <p class="rk-stage-d">{typo(s.d)}</p>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Пример: дом из объявления -->
+  <section class="rk-object">
+    <div class="container">
+      <p class="eyebrow reveal">{example.eyebrow}</p>
+      <h2 class="rk-h2 rk-object-title reveal">{typo(example.title)}</h2>
+
+      <div class="rk-row is-strip reveal" style={`--sum: ${housePhotos.sum}`}>
+        {
+          housePhotos.items.map((it) => (
+            <button
+              type="button"
+              class="rk-shot"
+              data-lb
+              data-cursor="view"
+              style={`--a: ${it.a}`}
+              aria-label="Открыть фото"
+            >
+              <Image
+                src={it.meta}
+                alt="Исходный дом — фото из объявления о продаже"
+                widths={[360, 540, 720]}
+                sizes="(max-width: 1024px) 40vw, 20vw"
+                quality={80}
+                class="rk-shot-img"
+              />
+            </button>
+          ))
+        }
+      </div>
+
+      <p class="rk-hint reveal">
+        <span class="rk-hint-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M9 6l-5 6 5 6M15 6l5 6-5 6"></path>
+          </svg>
+        </span>
+        {typo(example.hint)}
+      </p>
+    </div>
+  </section>
+
+  <!-- Шесть вариантов -->
   {
     variants.map((v) => {
       const mats = row(v.materials);
-      const kind = v.media.kind;
+      const alts = matAlts(v.n, v.materials);
       return (
         <article class:list={['rk-variant', { 'is-flip': v.n % 2 === 0 }]} id={`variant-${v.n}`}>
           <div class="container">
-            <div class:list={['rk-v-grid', `is-${kind}`]}>
-              {kind !== 'none' && (
-                <div class="rk-v-media reveal">
-                  {v.media.kind === 'pair' && (
-                    <BeforeAfter
-                      before={img('before')}
-                      after={img(v.media.after)}
-                      alt={`Вариант ${v.n} — ${v.title.toLowerCase()}`}
-                    />
-                  )}
-                  {v.media.kind === 'single' && (
-                    <button
-                      type="button"
-                      class="rk-shot rk-single"
-                      data-lb
-                      data-cursor="view"
-                      style={`--a: ${(img(v.media.src).width / img(v.media.src).height).toFixed(4)}`}
-                      aria-label="Открыть визуализацию"
-                    >
-                      <Image
-                        src={img(v.media.src)}
-                        alt={`Вариант ${v.n} — ${v.title.toLowerCase()}`}
-                        widths={[800, 1200, 1600, 1920]}
-                        sizes="(max-width: 1024px) 92vw, 56vw"
-                        quality={82}
-                        class="rk-shot-img"
-                      />
-                    </button>
-                  )}
-                </div>
-              )}
+            <div class="rk-v-grid">
+              <div class="rk-v-media reveal">
+                <BeforeAfter
+                  before={img('before')}
+                  after={img(v.after)}
+                  alt={`Вариант ${v.n} — ${v.title.toLowerCase()}`}
+                  sizes="(max-width: 1024px) 94vw, 58vw"
+                />
+              </div>
 
               <div class="rk-v-text">
                 <p class="eyebrow reveal">Вариант {pad(v.n)}</p>
-                <h2 class="rk-v-title reveal">{v.title}</h2>
+                <h2 class="rk-v-title reveal">{typo(v.title)}</h2>
                 {v.style && <p class="rk-v-style reveal">{v.style}</p>}
-                {v.intro && <p class="rk-v-intro reveal">{v.intro}</p>}
-                <dl class="rk-v-points reveal">
-                  {v.points.map((p) => (
-                    <div class="rk-v-point">
-                      <dt>{p.t}</dt>
-                      <dd>{p.d}</dd>
+                {v.intro && <p class="rk-v-intro reveal">{typo(v.intro)}</p>}
+
+                {/* Описание — под «плюсиками», как на странице «Услуги» */}
+                <div class="rk-v-points reveal">
+                  {v.points.map((p, j) => (
+                    <div class="rk-acc-item">
+                      <h3 class="rk-acc-h">
+                        <button
+                          type="button"
+                          class="rk-acc-btn"
+                          data-acc-btn
+                          aria-expanded="false"
+                          aria-controls={`v${v.n}-p${j}`}
+                        >
+                          <span class="rk-acc-t">{typo(p.t)}</span>
+                          <span class="rk-acc-sign" aria-hidden="true" />
+                        </button>
+                      </h3>
+                      <div class="rk-acc-panel" id={`v${v.n}-p${j}`}>
+                        <div class="rk-acc-inner">
+                          <p>{typo(p.d)}</p>
+                        </div>
+                      </div>
                     </div>
                   ))}
-                </dl>
-                <p class="rk-v-summary reveal">{v.summary}</p>
+                  {/* На телефоне и вывод — под плюсом, на широком экране
+                      он стоит цитатой ниже (rk-v-summary) */}
+                  <div class="rk-acc-item is-sum">
+                    <h3 class="rk-acc-h">
+                      <button
+                        type="button"
+                        class="rk-acc-btn"
+                        data-acc-btn
+                        aria-expanded="false"
+                        aria-controls={`v${v.n}-sum`}
+                      >
+                        <span class="rk-acc-t">Общий образ</span>
+                        <span class="rk-acc-sign" aria-hidden="true" />
+                      </button>
+                    </h3>
+                    <div class="rk-acc-panel" id={`v${v.n}-sum`}>
+                      <div class="rk-acc-inner">
+                        <p>{typo(v.summary)}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="rk-v-summary reveal">{typo(v.summary)}</p>
               </div>
             </div>
 
             <div class="rk-v-mats reveal">
               <p class="rk-v-mats-label">Материалы и референсы</p>
-              <div class="rk-row is-mats" style={`--sum: ${mats.sum}`}>
-                {mats.items.map((it) => (
+              <div class="rk-row is-mats is-strip" style={`--sum: ${mats.sum}`}>
+                {mats.items.map((it, k) => (
                   <button
                     type="button"
                     class="rk-shot"
@@ -212,18 +321,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
                     style={`--a: ${it.a}`}
                     aria-label="Открыть фото"
                   >
-                    {/* Рендер Ольги в ряду (вариант 1) шире остальных и
-                        открывается крупно — ему нужны размеры побольше.
+                    {/* Кадры самого дома (рендер Ольги, крупный план) открываются
+                        крупно — им нужны размеры побольше.
                         sizes: на десктопе высота ряда до 340px, ширина кадра — a × 340 */}
                     <Image
                       src={it.meta}
-                      alt={
-                        /-m\d+$/.test(it.name)
-                          ? `Вариант ${v.n} — материалы и референсы, фото ${it.name.split('-m')[1]}`
-                          : `Вариант ${v.n} — визуализация с другого ракурса`
-                      }
-                      widths={it.meta.width > 1400 ? [360, 600, 900, 1400, 1920] : [360, 600, 900]}
-                      sizes={`(max-width: 640px) 46vw, (max-width: 1024px) 30vw, ${Math.round(it.a * 340)}px`}
+                      alt={alts[k]}
+                      widths={[
+                        360,
+                        600,
+                        900,
+                        ...(it.meta.width >= 1200 ? [Math.min(it.meta.width, 1920)] : []),
+                      ]}
+                      sizes={`(max-width: 1024px) ${Math.round(it.a * 46)}vw, ${Math.round(it.a * 340)}px`}
                       quality={78}
                       class="rk-shot-img"
                     />
@@ -237,12 +347,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
     })
   }
 
-  <!-- Финал -->
+  <!-- Финал: один контакт — Ольга (форма, Telegram, WhatsApp) -->
   <section class="rk-cta">
     <div class="container rk-cta-inner reveal">
-      <p class="rk-cta-title">{closing.title}</p>
-      <p class="rk-cta-text">{closing.text}</p>
-      <a href={link('/contact')} class="rk-cta-btn">Обсудить реконструкцию <span>→</span></a>
+      <h2 class="rk-cta-title">{typo(closing.title)}</h2>
+      <p class="rk-cta-text">{typo(closing.text)}</p>
+      <div class="rk-cta-actions">
+        <a href={link('/contact')} class="rk-cta-btn">Обсудить реконструкцию <span>→</span></a>
+        <p class="rk-cta-send">
+          Фото дома удобно прислать в&nbsp;
+          <a href={TG} target="_blank" rel="noopener">Telegram</a> или&nbsp;
+          <a href={WA} target="_blank" rel="noopener">WhatsApp</a>
+        </p>
+      </div>
     </div>
   </section>
 
@@ -259,7 +376,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </Base>
 
 <style>
-  /* ---------- 1. Обложка ---------- */
+  /* ---------- Обложка ---------- */
   .rk-hero {
     position: relative;
     height: 100svh;
@@ -271,10 +388,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     position: absolute;
     inset: 0;
   }
+  /* Кадр высокий (1792×1932): на широком экране видна полоса с домом и
+     прудом, на телефоне — вертикаль с домом по центру. Дом стоит чуть выше
+     середины, текст ложится на пруд и траву. */
   .rk-hero-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 45%;
   }
   .rk-hero-veil {
     position: absolute;
@@ -287,7 +408,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         rgba(36, 22, 10, 0.06) 62%,
         transparent 82%
       ),
-      linear-gradient(to top, rgba(36, 22, 10, 0.55) 0%, rgba(36, 22, 10, 0.12) 46%, transparent 72%);
+      linear-gradient(to top, rgba(36, 22, 10, 0.62) 0%, rgba(36, 22, 10, 0.16) 46%, transparent 72%);
   }
   .rk-hero-inner {
     position: relative;
@@ -311,25 +432,38 @@ const pad = (n: number) => String(n).padStart(2, '0');
     line-height: 1.04;
   }
   .rk-hero-lead {
-    max-width: 44ch;
+    max-width: 46ch;
     margin-top: 1.5rem;
     font-size: clamp(1.05rem, 1.4vw, 1.3rem);
     line-height: 1.6;
-    color: rgba(246, 239, 228, 0.9);
+    color: rgba(246, 239, 228, 0.92);
   }
 
-  /* ---------- 2. Вступление и этапы ---------- */
-  .rk-intro {
-    padding-block: clamp(4rem, 9vw, 8rem) clamp(2rem, 4vw, 3rem);
+  /* ---------- Общие заголовки ---------- */
+  .rk-h2 {
+    max-width: 30ch;
+    font-size: clamp(1.7rem, 3.2vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
   }
-  .rk-intro-grid {
+  .rk-sec-title {
+    margin-top: 1rem;
+  }
+
+  /* ---------- Идея ---------- */
+  .rk-idea {
+    padding-block: clamp(4rem, 9vw, 8rem);
+  }
+  .rk-idea-grid {
     display: grid;
     grid-template-columns: 0.35fr 1fr;
     gap: clamp(1.5rem, 4vw, 3rem);
     align-items: start;
   }
-  .rk-intro-body {
+  .rk-idea-body {
     max-width: 64ch;
+    margin-top: clamp(1.4rem, 2.6vw, 2rem);
     display: flex;
     flex-direction: column;
     gap: 1.3rem;
@@ -337,18 +471,169 @@ const pad = (n: number) => String(n).padStart(2, '0');
     line-height: 1.75;
     color: var(--c-ink-soft);
   }
-  .rk-intro-body p:first-child {
+  .rk-idea-body p:first-child {
     color: var(--c-ink);
   }
 
-  .rk-h2 {
-    max-width: 30ch;
-    font-size: clamp(1.7rem, 3.2vw, 2.8rem);
+  /* ---------- Для кого ---------- */
+  .rk-who {
+    padding-block: clamp(4rem, 8vw, 7rem);
+    background: var(--c-bg-warm);
+  }
+  .rk-who-list {
+    list-style: none;
+    margin-top: clamp(2rem, 4vw, 3.4rem);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.8rem);
+  }
+  .rk-who-item {
+    padding: clamp(1.5rem, 2.6vw, 2.4rem);
+    border-radius: var(--radius-lg);
+    background: var(--c-paper);
+  }
+  .rk-num {
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    color: var(--c-accent);
+  }
+  .rk-who-t {
+    margin-top: 0.9rem;
+    font-size: clamp(1.3rem, 1.8vw, 1.6rem);
     font-weight: 400;
+    line-height: 1.25;
+  }
+  .rk-who-d {
+    margin-top: 0.9rem;
+    color: var(--c-ink-soft);
+    line-height: 1.65;
+  }
+
+  /* ---------- Команда ---------- */
+  .rk-team {
+    padding-block: clamp(4rem, 9vw, 8rem);
+  }
+  .rk-team-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .rk-team-photo {
+    margin: 0;
+    /* Фото в рост 2 : 3 — не выше экрана */
+    max-width: min(100%, calc(84svh * 2 / 3));
+  }
+  .rk-team-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  .rk-team-p {
+    margin-top: 1.4rem;
+    max-width: 54ch;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: var(--c-ink-soft);
+  }
+  .rk-team-people {
+    list-style: none;
+    margin-top: clamp(1.8rem, 3vw, 2.4rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4rem clamp(2rem, 4vw, 3.4rem);
+  }
+  .rk-team-people li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 12rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .rk-team-name {
+    font-family: var(--f-display);
+    font-size: 1.35rem;
     line-height: 1.2;
   }
+  .rk-team-role {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c-accent);
+  }
+
+  /* ---------- «Плюсики» — как на странице «Услуги» ---------- */
+  .rk-acc-h {
+    margin: 0;
+    font: inherit;
+    letter-spacing: normal;
+  }
+  .rk-acc-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 1.05rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+  }
+  .rk-acc-btn:hover .rk-acc-t {
+    color: var(--c-accent-deep);
+  }
+  .rk-acc-t {
+    transition: color 0.3s var(--ease);
+  }
+  /* «+» → «−» */
+  .rk-acc-sign {
+    position: relative;
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+  }
+  .rk-acc-sign::before,
+  .rk-acc-sign::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: var(--c-accent);
+    transition: transform 0.4s var(--ease);
+  }
+  .rk-acc-sign::after {
+    transform: rotate(90deg);
+  }
+  .rk-acc-btn[aria-expanded='true'] .rk-acc-sign::after {
+    transform: rotate(0deg);
+  }
+  /* Раскрытие любой высоты без max-height. Без скриптов всё открыто —
+     сворачивает только html.js (класс ставится инлайном в <head>). */
+  .rk-acc-panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.45s var(--ease);
+  }
+  :global(html.js) .rk-acc-item:not(.is-open):not(.is-m) .rk-acc-panel {
+    grid-template-rows: 0fr;
+  }
+  .rk-acc-inner {
+    overflow: hidden;
+  }
+
+  /* ---------- Этапы ---------- */
   .rk-stages {
-    padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem);
+    padding-block: clamp(4rem, 8vw, 7rem);
+    border-top: 1px solid var(--c-line);
   }
   .rk-stages-list {
     list-style: none;
@@ -361,13 +646,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
     padding-top: 1.4rem;
     border-top: 1px solid var(--c-line-strong);
   }
+  /* На широком экране кнопка этапа — просто заголовок */
+  .rk-stage .rk-acc-btn {
+    display: block;
+    padding: 0;
+    pointer-events: none;
+    cursor: default;
+  }
+  .rk-stage .rk-acc-sign {
+    display: none;
+  }
   .rk-stage-n {
+    display: block;
     font-family: var(--f-display);
     font-size: 1.05rem;
     color: var(--c-accent);
   }
   .rk-stage-t {
+    display: block;
     margin-top: 0.7rem;
+    font-family: var(--f-display);
     font-size: clamp(1.25rem, 1.7vw, 1.5rem);
     font-weight: 400;
     line-height: 1.25;
@@ -378,7 +676,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     line-height: 1.65;
   }
 
-  /* ---------- 3. Исходный объект ---------- */
+  /* ---------- Пример: дом из объявления ---------- */
   .rk-object {
     padding-block: clamp(4rem, 8vw, 7rem);
     background: var(--c-paper);
@@ -395,10 +693,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .rk-object-title + .rk-row {
     margin-top: clamp(2rem, 4vw, 3rem);
-  }
-  /* Снимки со спутника низкого разрешения: во всю ширину они расплывались */
-  .rk-row.is-maps {
-    max-width: calc(var(--sum) * 380px);
   }
   .rk-shot {
     position: relative;
@@ -422,8 +716,28 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .rk-shot:hover .rk-shot-img {
     transform: scale(1.04);
   }
+  .rk-hint {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: clamp(1.6rem, 3vw, 2.4rem);
+    max-width: 60ch;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--c-ink-soft);
+  }
+  .rk-hint-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--c-bg);
+    color: var(--c-accent);
+  }
 
-  /* ---------- 4–9. Варианты ---------- */
+  /* ---------- Варианты ---------- */
   .rk-variant {
     padding-block: clamp(4rem, 9vw, 8rem);
     border-top: 1px solid var(--c-line);
@@ -435,26 +749,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .rk-v-grid {
     display: grid;
-    /* Вертикальный кадр не должен быть выше экрана: колонка не шире,
-       чем 84 % высоты окна × пропорция кадра (≈ 0.8) */
-    grid-template-columns: min(56%, calc(84svh * 0.8)) minmax(0, 1fr);
+    /* Кадр горизонтальный (≈ 1,41 : 1, «приблизить кадр» по ТЗ 01.12):
+       колонка до 60 % ширины, но не выше 78 % экрана */
+    grid-template-columns: min(60%, calc(78svh * 1.413)) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 6rem);
     align-items: start;
   }
-  .rk-v-grid.is-single {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  }
-  .rk-v-grid.is-none {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rk-v-grid.is-none .rk-v-text {
-    max-width: 68ch;
-  }
   .is-flip .rk-v-grid {
-    grid-template-columns: minmax(0, 1fr) min(56%, calc(84svh * 0.8));
-  }
-  .is-flip .rk-v-grid.is-single {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-columns: minmax(0, 1fr) min(60%, calc(78svh * 1.413));
   }
   .is-flip .rk-v-media {
     order: 2;
@@ -463,16 +765,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     position: sticky;
     top: clamp(5.5rem, 9vh, 7rem);
   }
-  .rk-single {
-    width: 100%;
-  }
 
   .rk-v-title {
     margin-top: 0.9rem;
     max-width: 18ch;
-    font-size: clamp(1.9rem, 3.4vw, 3rem);
+    font-size: clamp(1.8rem, 2.9vw, 2.8rem);
     font-weight: 400;
     line-height: 1.12;
+    text-wrap: balance;
   }
   .rk-v-style {
     margin-top: 0.8rem;
@@ -482,31 +782,34 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--c-accent);
   }
   .rk-v-intro {
-    margin-top: 1.4rem;
+    margin-top: 1.2rem;
     max-width: 58ch;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     line-height: 1.7;
     color: var(--c-ink-soft);
   }
   .rk-v-points {
-    margin-top: clamp(1.6rem, 3vw, 2.4rem);
+    margin-top: clamp(1.4rem, 2.6vw, 2rem);
     border-top: 1px solid var(--c-line);
   }
-  .rk-v-point {
-    display: grid;
-    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
-    gap: 0.4rem 1.6rem;
-    padding-block: 1.05rem;
+  .rk-v-points .rk-acc-item {
     border-bottom: 1px solid var(--c-line);
   }
-  .rk-v-point dt {
+  .rk-v-points .rk-acc-t {
+    font-family: var(--f-body);
+    font-size: 1rem;
     font-weight: 600;
-    color: var(--c-ink);
-    line-height: 1.5;
+    line-height: 1.45;
   }
-  .rk-v-point dd {
+  .rk-v-points .rk-acc-inner p {
+    max-width: 60ch;
+    padding-bottom: 1.15rem;
     color: var(--c-ink-soft);
     line-height: 1.65;
+  }
+  /* «Общий образ» под плюсом — только в одну колонку */
+  .rk-acc-item.is-sum {
+    display: none;
   }
   .rk-v-summary {
     margin-top: clamp(1.6rem, 3vw, 2.2rem);
@@ -515,7 +818,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     border-left: 2px solid var(--c-accent);
     font-family: var(--f-display);
     font-style: italic;
-    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
     line-height: 1.5;
     color: var(--c-ink);
   }
@@ -547,8 +850,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .rk-cta-title {
     font-family: var(--f-display);
-    font-size: clamp(1.9rem, 3.8vw, 3.4rem);
-    line-height: 1.18;
+    font-size: clamp(2rem, 4.2vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1.12;
     color: var(--c-ink);
   }
   .rk-cta-text {
@@ -558,11 +862,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     line-height: 1.7;
     color: var(--c-ink-soft);
   }
+  .rk-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem 2rem;
+    margin-top: 2.2rem;
+  }
   .rk-cta-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
-    margin-top: 2.2rem;
     padding: 1rem 1.8rem;
     border: 1px solid var(--c-ink);
     border-radius: 100px;
@@ -583,6 +893,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .rk-cta-btn:hover span {
     transform: translateX(0.3rem);
+  }
+  .rk-cta-send {
+    font-size: 0.98rem;
+    color: var(--c-ink-soft);
+  }
+  .rk-cta-send a {
+    color: var(--c-accent-deep);
+    text-decoration: underline;
+    text-decoration-color: rgba(124, 69, 41, 0.35);
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.3s var(--ease);
+  }
+  .rk-cta-send a:hover {
+    text-decoration-color: currentColor;
   }
 
   /* ---------- Лайтбокс (как в галерее проектов) ---------- */
@@ -670,13 +994,55 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* ---------- Адаптив. Блоки стоят В КОНЦЕ файла нарочно: при равной
      специфичности побеждает последнее правило (на этом мы уже обжигались). */
   @media (max-width: 1024px) {
-    .rk-intro-grid,
+    .rk-idea-grid,
+    .rk-team-grid,
     .rk-v-grid,
-    .rk-v-grid.is-single,
-    .is-flip .rk-v-grid,
-    .is-flip .rk-v-grid.is-single {
+    .is-flip .rk-v-grid {
       grid-template-columns: minmax(0, 1fr);
     }
+    .rk-who-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.8rem;
+    }
+    .rk-team-photo {
+      max-width: 34rem;
+    }
+
+    /* Этапы — в одну колонку и под «плюсом» */
+    .rk-stages-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--c-line);
+    }
+    .rk-stage {
+      padding-top: 0;
+      border-top: 1px solid var(--c-line);
+    }
+    .rk-stage .rk-acc-btn {
+      display: flex;
+      align-items: baseline;
+      gap: 0.9rem;
+      padding: 1.1rem 0;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .rk-stage .rk-acc-sign {
+      display: block;
+      align-self: center;
+      margin-left: auto;
+    }
+    .rk-stage-t {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+    .rk-stage-d {
+      margin-top: 0;
+      padding-bottom: 1.2rem;
+    }
+    :global(html.js) .rk-acc-item.is-m:not(.is-open) .rk-acc-panel {
+      grid-template-rows: 0fr;
+    }
+
     .rk-v-media {
       position: static;
     }
@@ -694,6 +1060,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .rk-v-title {
       order: 2;
+      max-width: 22ch;
     }
     .rk-v-style {
       order: 3;
@@ -701,7 +1068,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .rk-v-media,
     .is-flip .rk-v-media {
       order: 4;
-      margin-top: clamp(1.4rem, 4vw, 2rem);
+      margin-top: clamp(1.2rem, 4vw, 1.8rem);
     }
     .rk-v-intro {
       order: 5;
@@ -709,29 +1076,49 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .rk-v-points {
       order: 6;
     }
-    .rk-v-summary {
-      order: 7;
-    }
-    /* Вертикальный кадр на планшете книжкой: не выше экрана */
+    /* Горизонтальный кадр на планшете: не выше экрана */
     .rk-v-media :global(.ba) {
-      max-width: calc(80svh * 0.8);
+      max-width: calc(80svh * 1.413);
       margin-inline: auto;
     }
-    .rk-stages-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .rk-v-summary {
+      display: none;
     }
-    /* Материалы — кладкой в три колонки: в один ряд при узком экране
-       шесть кадров стали бы крошечными */
-    .rk-row.is-mats {
+    .rk-acc-item.is-sum {
       display: block;
-      max-width: none;
-      columns: 3;
-      column-gap: 0.7rem;
     }
-    .rk-row.is-mats .rk-shot {
-      width: 100%;
-      margin-bottom: 0.7rem;
-      break-inside: avoid;
+    .is-sum .rk-acc-inner p {
+      font-family: var(--f-display);
+      font-style: italic;
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: var(--c-ink);
+    }
+    .rk-v-mats {
+      margin-top: clamp(1.8rem, 5vw, 2.6rem);
+    }
+
+    /* Ряды фото — лентой: листается пальцем, видно 2–3 кадра и край
+       следующего. Лента выходит в поля контейнера, до края экрана. */
+    .rk-row.is-strip {
+      display: flex;
+      gap: 0.6rem;
+      max-width: none;
+      margin-inline: calc(-1 * clamp(1.25rem, 4vw, 2.5rem));
+      padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+      scroll-padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .rk-row.is-strip::-webkit-scrollbar {
+      display: none;
+    }
+    .rk-row.is-strip .rk-shot {
+      flex: 0 0 auto;
+      height: clamp(11rem, 42vw, 17rem);
+      scroll-snap-align: start;
     }
   }
 
@@ -742,25 +1129,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .rk-hero-lead {
       font-size: 1rem;
     }
-    .rk-stages-list {
-      grid-template-columns: minmax(0, 1fr);
+    .rk-variant {
+      padding-block: 3rem;
     }
-    .rk-v-point {
-      grid-template-columns: minmax(0, 1fr);
+    .rk-v-title {
+      font-size: clamp(1.6rem, 7vw, 2rem);
     }
-    /* Фото объекта и карты — по два в ряд кладкой */
-    .rk-row {
-      display: block;
-      columns: 2;
-      column-gap: 0.6rem;
+    .rk-hint {
+      font-size: 0.92rem;
     }
-    .rk-row .rk-shot {
-      width: 100%;
-      margin-bottom: 0.6rem;
-      break-inside: avoid;
-    }
-    .rk-row.is-mats {
-      columns: 2;
+    .rk-cta-actions {
+      flex-direction: column;
+      align-items: flex-start;
     }
     .lb-nav {
       width: 42px;
@@ -777,6 +1157,55 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </style>
 
 <script>
+  // --- «Плюсики»: описания вариантов и этапов ---
+  let accAC: AbortController | null = null;
+
+  function initRkAcc() {
+    accAC?.abort();
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-acc-btn]')];
+    if (!btns.length) return;
+    accAC = new AbortController();
+    const { signal } = accAC;
+
+    // Этапы (is-m) сворачиваются только в одну колонку. На широком экране их
+    // тексты видны всегда, и для читалки экрана они «раскрыты».
+    const narrow = window.matchMedia('(max-width: 1024px)');
+    const sync = () => {
+      document.querySelectorAll<HTMLElement>('.rk-acc-item.is-m').forEach((item) => {
+        const b = item.querySelector<HTMLButtonElement>('[data-acc-btn]');
+        if (!b) return;
+        if (narrow.matches) {
+          b.setAttribute('aria-expanded', String(item.classList.contains('is-open')));
+          b.removeAttribute('tabindex');
+          b.removeAttribute('aria-disabled');
+        } else {
+          b.setAttribute('aria-expanded', 'true');
+          b.setAttribute('tabindex', '-1');
+          b.setAttribute('aria-disabled', 'true');
+        }
+      });
+    };
+    sync();
+    narrow.addEventListener('change', sync, { signal });
+
+    btns.forEach((btn) =>
+      btn.addEventListener(
+        'click',
+        () => {
+          const item = btn.closest<HTMLElement>('.rk-acc-item');
+          if (!item || (item.classList.contains('is-m') && !narrow.matches)) return;
+          const open = !item.classList.contains('is-open');
+          item.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', String(open));
+        },
+        { signal }
+      )
+    );
+  }
+
+  initRkAcc();
+  document.addEventListener('astro:page-load', initRkAcc);
+
   // --- Просмотр фото по одному (лайтбокс) — логика как в галерее проектов ---
   function initRkLightbox() {
     const root = document.querySelector<HTMLElement>('[data-lb-root]');
