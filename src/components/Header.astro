@@ -3,8 +3,10 @@ import { link } from '../utils/link';
 
 interface Props {
   transparent?: boolean;
+  /** Под шапкой светлое фото (небо): текст тёмный, без затемнения сверху */
+  onLight?: boolean;
 }
-const { transparent = false } = Astro.props;
+const { transparent = false, onLight = false } = Astro.props;
 
 const nav = [
   { href: '/projects', label: 'Проекты' },
@@ -20,7 +22,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
 
 <header
-  class:list={['site-header', { 'is-transparent': transparent }]}
+  class:list={['site-header', { 'is-transparent': transparent, 'is-on-light': onLight }]}
   id="site-header"
 >
   <div class="container header-inner">
@@ -128,6 +130,13 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
   }
   .site-header.is-transparent:not(.scrolled) .burger span {
     background: #f6efe4;
+  }
+
+  /* Поверх светлого фото обычные тёмные цвета шапки, только без полутонов:
+     приглушённый текст меню на небе читался бы хуже */
+  .site-header.is-on-light:not(.scrolled) .brand-sub,
+  .site-header.is-on-light:not(.scrolled) .nav-link {
+    color: var(--c-ink);
   }
 
   /* При открытом меню убираем backdrop-filter и фон шапки: filter создаёт

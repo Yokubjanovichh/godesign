@@ -19,6 +19,8 @@ interface Props {
   description?: string;
   image?: string;
   heroTransparent?: boolean;
+  /** Первый экран — светлое фото: шапка над ним тёмным текстом */
+  heroLight?: boolean;
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   description = 'Ольга Горчакова — дизайн интерьера. Продуманные, функциональные и живые пространства, которые отражают вас. Москва и онлайн по России.',
   image = link('/og-default.jpg'),
   heroTransparent = false,
+  heroLight = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -114,7 +117,7 @@ const ogImage = new URL(image, Astro.site);
     <!-- Полоска перехода: показывает, что страница уже грузится -->
     <div class="nav-progress" data-nav-progress aria-hidden="true" transition:persist></div>
     <Cursor />
-    <Header transparent={heroTransparent} />
+    <Header transparent={heroTransparent} onLight={heroLight} />
     <slot />
     <Footer />
 

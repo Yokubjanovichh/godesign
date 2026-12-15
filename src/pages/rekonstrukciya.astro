@@ -1,7 +1,7 @@
 ---
 /**
  * «Реконструкция загородных домов» — направление Ольги вместе с архитектором
- * Андреем Быстровым (материалы от 27.11.2026, правки ТЗ от 01.12.2026).
+ * Андреем Быстровым (материалы от 27.11.2026, правки ТЗ от 01.12 и 13.12.2026).
  *
  * Порядок: обложка → идея → для кого → команда → этапы → пример (дом из
  * объявления) → шесть вариантов «сейчас / проект» → финал с контактами.
@@ -19,6 +19,7 @@ import { link } from '../utils/link';
 import { typo } from '../utils/typo';
 import {
   hero,
+  emblem,
   idea,
   audience,
   team,
@@ -62,6 +63,21 @@ const housePhotos = row(['house-0', 'house-1', 'house-2', 'house-3', 'house-4'])
 
 const og = await getImage({ src: img('og'), width: 1200, format: 'jpg', quality: 80 });
 
+// Обложка — два кадра одного фото: широкий и вертикальный (телефон, планшет
+// книжкой). Из широкого на телефоне была бы видна только половина дома.
+const coverWide = await getImage({
+  src: img('cover'),
+  widths: [1280, 1600, 1920],
+  format: 'webp',
+  quality: 88,
+});
+const coverTall = await getImage({
+  src: img('cover-tall'),
+  widths: [640, 982],
+  format: 'webp',
+  quality: 84,
+});
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 // Контакты — те же, что в подвале и на странице «Контакты»: заявки идут Ольге
@@ -73,26 +89,50 @@ const WA = 'https://wa.me/79037168614';
   title="Реконструкция загородных домов в Московской области | Ольга Горчакова"
   description="Новая архитектура и интерьер для существующего дома — без переезда и строительства с нуля. Обследование, концепция, проект, реализация. Пример: шесть вариантов нового облика одного дома, до и после."
   image={og.src}
-  heroTransparent
+  heroLight
 >
   <!-- Обложка -->
   <section class="rk-hero">
     <div class="rk-hero-media">
-      <Image
-        src={img('cover')}
-        alt="Загородный дом после реконструкции: вечер, свет в окнах, отражение в пруду"
-        widths={[640, 960, 1280, 1792]}
-        sizes="(max-width: 700px) 200vw, 100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="rk-hero-img"
-      />
+      <picture>
+        <source
+          media="(min-aspect-ratio: 4/5)"
+          srcset={coverWide.srcSet.attribute}
+          sizes="(min-aspect-ratio: 16/9) 100vw, 178vh"
+        />
+        <img
+          src={coverTall.src}
+          srcset={coverTall.srcSet.attribute}
+          sizes="100vw"
+          width={coverTall.attributes.width}
+          height={coverTall.attributes.height}
+          alt="Загородный дом с деревянным фасадом и террасой на лугу, рядом пасутся овцы"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="rk-hero-img"
+        />
+      </picture>
       <div class="rk-hero-veil"></div>
     </div>
     <div class="container rk-hero-inner">
+      <p class="rk-emblem">
+        <Image
+          src={img('emblem')}
+          alt=""
+          widths={[300, 600, 900]}
+          sizes="(max-width: 1024px) 160px, 220px"
+          loading="eager"
+          class="rk-emblem-img"
+        />
+        <span class="rk-emblem-name">{emblem.name}</span>
+        <span class="rk-emblem-line">{emblem.line}</span>
+      </p>
       <p class="eyebrow rk-hero-eyebrow">{hero.eyebrow}</p>
       <h1 class="rk-hero-title">{typo(hero.title)}</h1>
-      <p class="rk-hero-lead">{typo(hero.lead)}</p>
+      <p class="rk-hero-lead">
+        {hero.lead.map((s) => <span>{typo(s)} </span>)}
+      </p>
     </div>
   </section>
 
@@ -200,7 +240,7 @@ const WA = 'https://wa.me/79037168614';
       <p class="eyebrow reveal">{example.eyebrow}</p>
       <h2 class="rk-h2 rk-object-title reveal">{typo(example.title)}</h2>
 
-      <div class="rk-row is-strip reveal" style={`--sum: ${housePhotos.sum}`}>
+      <div class="rk-row is-strip reveal" data-lb-row style={`--sum: ${housePhotos.sum}`}>
         {
           housePhotos.items.map((it) => (
             <button
@@ -223,15 +263,6 @@ const WA = 'https://wa.me/79037168614';
           ))
         }
       </div>
-
-      <p class="rk-hint reveal">
-        <span class="rk-hint-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M9 6l-5 6 5 6M15 6l5 6-5 6"></path>
-          </svg>
-        </span>
-        {typo(example.hint)}
-      </p>
     </div>
   </section>
 
@@ -251,12 +282,22 @@ const WA = 'https://wa.me/79037168614';
                   alt={`Вариант ${v.n} — ${v.title.toLowerCase()}`}
                   sizes="(max-width: 1024px) 94vw, 58vw"
                 />
+                {/* Подсказка — один раз, прямо под первой шторкой (ТЗ 13.12) */}
+                {v.n === 1 && (
+                  <p class="rk-hint">
+                    <span class="rk-hint-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M9 6l-5 6 5 6M15 6l5 6-5 6"></path>
+                      </svg>
+                    </span>
+                    {typo(example.hint)}
+                  </p>
+                )}
               </div>
 
               <div class="rk-v-text">
                 <p class="eyebrow reveal">Вариант {pad(v.n)}</p>
                 <h2 class="rk-v-title reveal">{typo(v.title)}</h2>
-                {v.style && <p class="rk-v-style reveal">{v.style}</p>}
                 {v.intro && <p class="rk-v-intro reveal">{typo(v.intro)}</p>}
 
                 {/* Описание — под «плюсиками», как на странице «Услуги» */}
@@ -311,7 +352,7 @@ const WA = 'https://wa.me/79037168614';
 
             <div class="rk-v-mats reveal">
               <p class="rk-v-mats-label">Материалы и референсы</p>
-              <div class="rk-row is-mats is-strip" style={`--sum: ${mats.sum}`}>
+              <div class="rk-row is-mats is-strip" data-lb-row style={`--sum: ${mats.sum}`}>
                 {mats.items.map((it, k) => (
                   <button
                     type="button"
@@ -382,33 +423,39 @@ const WA = 'https://wa.me/79037168614';
     height: 100svh;
     min-height: 34rem;
     overflow: hidden;
-    color: #f6efe4;
+    color: #f8f3ea;
+    background: #70744f; /* цвет луга — пока грузится фото */
   }
   .rk-hero-media {
     position: absolute;
     inset: 0;
   }
-  /* Кадр высокий (1792×1932): на широком экране видна полоса с домом и
-     прудом, на телефоне — вертикаль с домом по центру. Дом стоит чуть выше
-     середины, текст ложится на пруд и траву. */
+  /* <picture> сам по себе строчный: без этого фото не дотягивалось до низа */
+  .rk-hero-media picture {
+    display: block;
+    height: 100%;
+  }
+  /* Лишнее срезается сверху, с неба: трава под овцами нужна тексту целиком,
+     чтобы он не наезжал ни на них, ни на дом. */
   .rk-hero-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 45%;
+    object-position: 60% 100%;
   }
+  /* Затемнена только трава под текстом: небо и дом остаются светлыми, как на
+     фото Ольги. Высота — в rem, а не в процентах: текст на любом экране занимает
+     примерно одну высоту, и на низком телефоне тень иначе до него не доставала. */
   .rk-hero-veil {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(
-        100deg,
-        rgba(36, 22, 10, 0.5) 0%,
-        rgba(36, 22, 10, 0.28) 34%,
-        rgba(36, 22, 10, 0.06) 62%,
-        transparent 82%
-      ),
-      linear-gradient(to top, rgba(36, 22, 10, 0.62) 0%, rgba(36, 22, 10, 0.16) 46%, transparent 72%);
+    background: linear-gradient(
+      to top,
+      rgba(27, 28, 14, 0.8) 0,
+      rgba(27, 28, 14, 0.64) 9rem,
+      rgba(27, 28, 14, 0.36) 17rem,
+      rgba(27, 28, 14, 0) 25rem
+    );
   }
   .rk-hero-inner {
     position: relative;
@@ -417,26 +464,62 @@ const WA = 'https://wa.me/79037168614';
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding-bottom: clamp(3rem, 9vh, 6rem);
-    text-shadow: 0 1px 2px rgba(26, 16, 8, 0.45), 0 2px 18px rgba(26, 16, 8, 0.5);
+    padding-bottom: clamp(1.9rem, 6vh, 4.2rem);
+    text-shadow: 0 1px 2px rgba(20, 20, 8, 0.4), 0 2px 16px rgba(20, 20, 8, 0.45);
   }
   .rk-hero-eyebrow {
-    color: #f3d9c6;
+    color: #f3e3cf;
   }
+  /* В одну строку: овцы на фото пасутся сразу над текстом */
   .rk-hero-title {
-    max-width: 20ch;
-    margin-top: 1.1rem;
-    font-size: clamp(2.4rem, 4.8vw, 4.6rem);
+    margin-top: 0.9rem;
+    font-size: clamp(2.1rem, 3.9vw, 4.4rem);
     text-wrap: balance;
     font-weight: 400;
-    line-height: 1.04;
+    line-height: 1.06;
   }
   .rk-hero-lead {
-    max-width: 46ch;
-    margin-top: 1.5rem;
-    font-size: clamp(1.05rem, 1.4vw, 1.3rem);
-    line-height: 1.6;
-    color: rgba(246, 239, 228, 0.92);
+    margin-top: 1rem;
+    font-size: clamp(1.02rem, 1.3vw, 1.3rem);
+    line-height: 1.55;
+    color: rgba(248, 243, 234, 0.94);
+  }
+  .rk-hero-lead span {
+    display: block;
+  }
+
+  /* Эмблема — в небе, справа от конька. Кегль слова задаёт размер всего
+     знака: рисунок, строка и отступы — в em, пропорции сняты с макета Ольги. */
+  .rk-emblem {
+    position: absolute;
+    top: clamp(6.2rem, 14vh, 10rem);
+    right: clamp(1.25rem, 4vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* vh — чтобы на низком экране ноутбука знак не доставал до крыши */
+    font-size: clamp(1.15rem, min(1.75vw, 3vh), 2.1rem);
+    line-height: 1;
+    color: #282622;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: none;
+  }
+  .rk-emblem-img {
+    width: 7.6em;
+    height: auto;
+  }
+  .rk-emblem-name {
+    margin-top: 0.36em;
+    font-family: var(--f-display);
+    letter-spacing: 0.005em;
+  }
+  .rk-emblem-line {
+    margin-top: 0.95em;
+    margin-right: -0.2em;
+    font-size: 0.6em;
+    font-weight: 400;
+    letter-spacing: 0.2em;
   }
 
   /* ---------- Общие заголовки ---------- */
@@ -716,26 +799,6 @@ const WA = 'https://wa.me/79037168614';
   .rk-shot:hover .rk-shot-img {
     transform: scale(1.04);
   }
-  .rk-hint {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-top: clamp(1.6rem, 3vw, 2.4rem);
-    max-width: 60ch;
-    font-size: 0.98rem;
-    line-height: 1.55;
-    color: var(--c-ink-soft);
-  }
-  .rk-hint-icon {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--c-bg);
-    color: var(--c-accent);
-  }
 
   /* ---------- Варианты ---------- */
   .rk-variant {
@@ -765,6 +828,27 @@ const WA = 'https://wa.me/79037168614';
     position: sticky;
     top: clamp(5.5rem, 9vh, 7rem);
   }
+  /* Подсказка под первой шторкой */
+  .rk-hint {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: clamp(0.9rem, 1.6vw, 1.3rem);
+    max-width: 60ch;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--c-ink-soft);
+  }
+  .rk-hint-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--c-paper);
+    color: var(--c-accent);
+  }
 
   .rk-v-title {
     margin-top: 0.9rem;
@@ -773,13 +857,6 @@ const WA = 'https://wa.me/79037168614';
     font-weight: 400;
     line-height: 1.12;
     text-wrap: balance;
-  }
-  .rk-v-style {
-    margin-top: 0.8rem;
-    font-family: var(--f-display);
-    font-style: italic;
-    font-size: 1.15rem;
-    color: var(--c-accent);
   }
   .rk-v-intro {
     margin-top: 1.2rem;
@@ -1062,19 +1139,16 @@ const WA = 'https://wa.me/79037168614';
       order: 2;
       max-width: 22ch;
     }
-    .rk-v-style {
-      order: 3;
-    }
     .rk-v-media,
     .is-flip .rk-v-media {
-      order: 4;
+      order: 3;
       margin-top: clamp(1.2rem, 4vw, 1.8rem);
     }
     .rk-v-intro {
-      order: 5;
+      order: 4;
     }
     .rk-v-points {
-      order: 6;
+      order: 5;
     }
     /* Горизонтальный кадр на планшете: не выше экрана */
     .rk-v-media :global(.ba) {
@@ -1122,12 +1196,47 @@ const WA = 'https://wa.me/79037168614';
     }
   }
 
+  /* Вертикальный экран — вертикальный кадр (тот же порог, что в <picture>):
+     дом целиком, эмблема над ним по центру, текст на траве */
+  @media (max-aspect-ratio: 4/5) {
+    .rk-hero-img {
+      object-position: 50% 8%;
+    }
+    .rk-emblem {
+      top: clamp(5.6rem, 11.5vh, 9rem);
+      right: 0;
+      left: 0;
+      font-size: clamp(1.15rem, 5.1vw, 2.3rem);
+    }
+  }
+  /* Маленький телефон (высота до 600): знак и текст чуть мельче, иначе
+     надзаголовок ложится на овец */
+  @media (max-aspect-ratio: 4/5) and (max-height: 600px) {
+    .rk-hero-img {
+      object-position: 50% 15%;
+    }
+    .rk-emblem {
+      top: 4.9rem;
+      font-size: 1rem;
+    }
+    .rk-hero-inner {
+      padding-bottom: 1.3rem;
+    }
+  }
+
   @media (max-width: 640px) {
+    .rk-hero-eyebrow {
+      font-size: 0.74rem;
+      letter-spacing: 0.13em;
+    }
     .rk-hero-title {
-      font-size: clamp(2rem, 9vw, 2.8rem);
+      margin-top: 0.7rem;
+      font-size: clamp(1.7rem, min(8.8vw, 5.4vh), 2.7rem);
     }
     .rk-hero-lead {
-      font-size: 1rem;
+      margin-top: 0.8rem;
+      font-size: 0.98rem;
+      line-height: 1.5;
     }
     .rk-variant {
       padding-block: 3rem;
@@ -1206,16 +1315,21 @@ const WA = 'https://wa.me/79037168614';
   initRkAcc();
   document.addEventListener('astro:page-load', initRkAcc);
 
-  // --- Просмотр фото по одному (лайтбокс) — логика как в галерее проектов ---
+  // --- Просмотр фото по одному (лайтбокс) — логика как в галерее проектов.
+  // Листаются только кадры своего ряда: фото дома — отдельно, материалы каждого
+  // варианта — отдельно (ТЗ 13.12: «чтобы не перескакивать на следующий раздел»).
   function initRkLightbox() {
     const root = document.querySelector<HTMLElement>('[data-lb-root]');
     if (!root || root.dataset.lbReady) return;
     root.dataset.lbReady = '1';
 
-    const frames = [...document.querySelectorAll<HTMLElement>('[data-lb]')];
-    if (!frames.length) return;
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-lb-row]')].map((r) => [
+      ...r.querySelectorAll<HTMLElement>('[data-lb]'),
+    ]);
+    if (!rows.length) return;
     const view = root.querySelector<HTMLImageElement>('[data-lb-img]')!;
     const count = root.querySelector<HTMLElement>('[data-lb-count]')!;
+    let frames = rows[0];
     let i = 0;
 
     /** Самый крупный вариант из srcset — без лишних сборочных файлов. */
@@ -1236,7 +1350,8 @@ const WA = 'https://wa.me/79037168614';
       count.textContent = `${i + 1} / ${frames.length}`;
     }
 
-    function open(n: number) {
+    function open(row: HTMLElement[], n: number) {
+      frames = row;
       show(n);
       root.hidden = false;
       requestAnimationFrame(() => root.classList.add('is-open'));
@@ -1253,7 +1368,7 @@ const WA = 'https://wa.me/79037168614';
       }, 350);
     }
 
-    frames.forEach((f, n) => f.addEventListener('click', () => open(n)));
+    rows.forEach((row) => row.forEach((f, n) => f.addEventListener('click', () => open(row, n))));
     root.querySelector('[data-lb-close]')!.addEventListener('click', close);
     root.querySelector('[data-lb-prev]')!.addEventListener('click', (e) => {
       e.stopPropagation();
