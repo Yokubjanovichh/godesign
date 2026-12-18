@@ -13,6 +13,7 @@ import { link } from '../utils/link';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Cursor from '../components/Cursor.astro';
+import type { ImageMetadata } from 'astro';
 
 interface Props {
   title: string;
@@ -21,6 +22,8 @@ interface Props {
   heroTransparent?: boolean;
   /** Первый экран — светлое фото: шапка над ним тёмным текстом */
   heroLight?: boolean;
+  /** Эмблема направления вместо подписи в шапке (страница «Реконструкция») */
+  headerEmblem?: { img: ImageMetadata; name: string; line: string };
 }
 
 const {
@@ -29,6 +32,7 @@ const {
   image = link('/og-default.jpg'),
   heroTransparent = false,
   heroLight = false,
+  headerEmblem,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -117,7 +121,7 @@ const ogImage = new URL(image, Astro.site);
     <!-- Полоска перехода: показывает, что страница уже грузится -->
     <div class="nav-progress" data-nav-progress aria-hidden="true" transition:persist></div>
     <Cursor />
-    <Header transparent={heroTransparent} onLight={heroLight} />
+    <Header transparent={heroTransparent} onLight={heroLight} emblem={headerEmblem} />
     <slot />
     <Footer />
 

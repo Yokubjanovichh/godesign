@@ -90,6 +90,7 @@ const WA = 'https://wa.me/79037168614';
   description="Новая архитектура и интерьер для существующего дома — без переезда и строительства с нуля. Обследование, концепция, проект, реализация. Пример: шесть вариантов нового облика одного дома, до и после."
   image={og.src}
   heroLight
+  headerEmblem={{ img: img('emblem'), name: emblem.name, line: emblem.line }}
 >
   <!-- Обложка -->
   <section class="rk-hero">
@@ -116,18 +117,6 @@ const WA = 'https://wa.me/79037168614';
       <div class="rk-hero-veil"></div>
     </div>
     <div class="container rk-hero-inner">
-      <p class="rk-emblem">
-        <Image
-          src={img('emblem')}
-          alt=""
-          widths={[300, 600, 900]}
-          sizes="(max-width: 1024px) 160px, 220px"
-          loading="eager"
-          class="rk-emblem-img"
-        />
-        <span class="rk-emblem-name">{emblem.name}</span>
-        <span class="rk-emblem-line">{emblem.line}</span>
-      </p>
       <p class="eyebrow rk-hero-eyebrow">{hero.eyebrow}</p>
       <h1 class="rk-hero-title">{typo(hero.title)}</h1>
       <p class="rk-hero-lead">
@@ -488,39 +477,6 @@ const WA = 'https://wa.me/79037168614';
     display: block;
   }
 
-  /* Эмблема — в небе, справа от конька. Кегль слова задаёт размер всего
-     знака: рисунок, строка и отступы — в em, пропорции сняты с макета Ольги. */
-  .rk-emblem {
-    position: absolute;
-    top: clamp(6.2rem, 14vh, 10rem);
-    right: clamp(1.25rem, 4vw, 2.5rem);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    /* vh — чтобы на низком экране ноутбука знак не доставал до крыши */
-    font-size: clamp(1.15rem, min(1.75vw, 3vh), 2.1rem);
-    line-height: 1;
-    color: #282622;
-    text-transform: uppercase;
-    white-space: nowrap;
-    text-shadow: none;
-  }
-  .rk-emblem-img {
-    width: 7.6em;
-    height: auto;
-  }
-  .rk-emblem-name {
-    margin-top: 0.36em;
-    font-family: var(--f-display);
-    letter-spacing: 0.005em;
-  }
-  .rk-emblem-line {
-    margin-top: 0.95em;
-    margin-right: -0.2em;
-    font-size: 0.6em;
-    font-weight: 400;
-    letter-spacing: 0.2em;
-  }
 
   /* ---------- Общие заголовки ---------- */
   .rk-h2 {
@@ -1202,22 +1158,12 @@ const WA = 'https://wa.me/79037168614';
     .rk-hero-img {
       object-position: 50% 8%;
     }
-    .rk-emblem {
-      top: clamp(5.6rem, 11.5vh, 9rem);
-      right: 0;
-      left: 0;
-      font-size: clamp(1.15rem, 5.1vw, 2.3rem);
-    }
   }
   /* Маленький телефон (высота до 600): знак и текст чуть мельче, иначе
      надзаголовок ложится на овец */
   @media (max-aspect-ratio: 4/5) and (max-height: 600px) {
     .rk-hero-img {
       object-position: 50% 15%;
-    }
-    .rk-emblem {
-      top: 4.9rem;
-      font-size: 1rem;
     }
     .rk-hero-inner {
       padding-bottom: 1.3rem;
